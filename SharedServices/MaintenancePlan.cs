@@ -22,7 +22,7 @@ namespace Leosac.SharedServices
     /// </remarks>
     public class MaintenancePlan : PermanentConfig<MaintenancePlan>
     {
-        const int LATEST_VERSION = 3;
+        const int LATEST_VERSION = 4;
         const string BASE_URL = "https://leosac.com/";
 
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod()?.DeclaringType);
@@ -66,6 +66,8 @@ namespace Leosac.SharedServices
         public string? Code { get; set; }
 
         public int? Limit { get; set; }
+
+        public int? Credits { get; set; }
 
         [JsonIgnore]
         public EventHandler? PlanUpdated { get; set; }
@@ -174,6 +176,7 @@ namespace Leosac.SharedServices
                 {
                     limit = (int?)data?["limit"];
                 }
+                Credits = (int?)data?["credits"];
                 data = QueryData(string.Format("{0}?wc-api=serial-numbers-api&request=activate&product_id={1}&serial_key={2}&instance={3}&email={4}&platform={5}", BASE_URL, fragments[0], licenseKey, GetUUID(), HttpUtility.UrlEncode(email), Environment.OSVersion), new[] { "instance_already_activated" });
 
                 var msg = (string?)(data?["message"]);
@@ -237,6 +240,10 @@ namespace Leosac.SharedServices
                     {
                         input += string.Format(":{0}", Limit?.ToString() ?? string.Empty);
                     }
+                    if (version >= 4)
+                    {
+                        input += string.Format(":{0}", Credits?.ToString() ?? string.Empty);
+                    }
                     return Convert.ToHexString(aes.EncryptCbc(Encoding.UTF8.GetBytes(input), iv));
                 }
             }
@@ -274,6 +281,15 @@ namespace Leosac.SharedServices
                             else
                             {
                                 Limit = null;
+                            }
+
+                            if (fragments.Length >= 5 && Version >= 4)
+                            {
+                                Credits = !string.IsNullOrEmpty(fragments[4]) ? int.Parse(fragments[4]) : null;
+                            }
+                            else
+                            {
+                                Credits = null;
                             }
 
                             if (IsAllowedProductCode(LicenseKey))
