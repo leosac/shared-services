@@ -99,16 +99,14 @@ namespace Leosac.SharedServices
             return false;
         }
 
-        private static JToken? QueryData(string url)
+        private JToken? QueryData(string url)
         {
             return QueryData(url, null);
         }
 
-        private static JToken? QueryData(string url, string[]? ignoreErrorCodes)
+        private JToken? QueryData(string url, string[]? ignoreErrorCodes)
         {
-            var client = new HttpClient();
-            var req = client.GetStringAsync(url);
-            var result = req.Result;
+            var result = QueryDataResponse(url);
             if (string.IsNullOrEmpty(result))
             {
                 var error = "The request failed without details.";
@@ -134,6 +132,17 @@ namespace Leosac.SharedServices
             }
 
             return jobj["data"];
+        }
+
+        protected virtual string QueryDataResponse(string url)
+        {
+            using var client = new HttpClient();
+            return client.GetStringAsync(url).Result;
+        }
+
+        protected virtual string? GetDeviceUuid()
+        {
+            return GetUUID();
         }
 
         public void RegisterPlan(string licenseKey)
@@ -177,7 +186,7 @@ namespace Leosac.SharedServices
                     limit = (int?)data?["limit"];
                 }
                 Credits = (int?)data?["credits"];
-                data = QueryData(string.Format("{0}?wc-api=serial-numbers-api&request=activate&product_id={1}&serial_key={2}&instance={3}&email={4}&platform={5}", BASE_URL, fragments[0], licenseKey, GetUUID(), HttpUtility.UrlEncode(email), Environment.OSVersion), new[] { "instance_already_activated" });
+                data = QueryData(string.Format("{0}?wc-api=serial-numbers-api&request=activate&product_id={1}&serial_key={2}&instance={3}&email={4}&platform={5}", BASE_URL, fragments[0], licenseKey, GetDeviceUuid(), HttpUtility.UrlEncode(email), Environment.OSVersion), new[] { "instance_already_activated" });
 
                 var msg = (string?)(data?["message"]);
                 log.Info(string.Format("Registration succeeded with message: {0}.", msg));
@@ -217,7 +226,7 @@ namespace Leosac.SharedServices
 
         public string? ComputeCode()
         {
-            return ComputeCode(LATEST_VERSION, null);
+            return ComputeCode(LATEST_VERSION, GetDeviceUuid());
         }
 
         public string? ComputeCode(int version, string? uuid)
@@ -253,7 +262,7 @@ namespace Leosac.SharedServices
 
         public bool ParseCode(string? code)
         {
-            return ParseCode(null, code);
+            return ParseCode(GetDeviceUuid(), code);
         }
 
         public bool ParseCode(string? uuid, string? code)

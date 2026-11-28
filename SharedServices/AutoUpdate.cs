@@ -7,9 +7,16 @@ namespace Leosac.SharedServices
     public class AutoUpdate : ObservableObject
     {
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod()?.DeclaringType);
+        private readonly HttpClient _httpClient;
 
-        public AutoUpdate()
+        public AutoUpdate() : this(new HttpClient())
         {
+        }
+
+        public AutoUpdate(HttpClient httpClient)
+        {
+            ArgumentNullException.ThrowIfNull(httpClient);
+            _httpClient = httpClient;
             _hasUpdate = false;
         }
 
@@ -27,12 +34,11 @@ namespace Leosac.SharedServices
 
             try
             {
-                var client = new HttpClient();
                 if (string.IsNullOrEmpty(applicationCode))
                 {
                     throw new MaintenanceException("Application Code is required to check for updates.");
                 }
-                using var response = await client.GetAsync(string.Format("https://download.leosac.com/{0}/latestversion", applicationCode));
+                using var response = await _httpClient.GetAsync(string.Format("https://download.leosac.com/{0}/latestversion", applicationCode));
                 using var content = response.Content;
                 var json = await content.ReadAsStringAsync();
                 UpdateVersion = JsonConvert.DeserializeObject<UpdateVersion>(json);
