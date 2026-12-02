@@ -43,3 +43,28 @@ jobs:
         10.0.x
       environment: publish
       nuget-user: ${{ vars.NUGET_USER }}
+      prepare-only: true
+
+  publish:
+    needs: promote
+    if: needs.promote.result == 'success' && needs.promote.outputs.tag != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: promote-nuget-tag-${{ github.repository }}-${{ needs.promote.outputs.tag }}
+      cancel-in-progress: false
+    environment: publish
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+    steps:
+      - name: Publish verified NuGet release
+        uses: leosac/github-actions/actions/publish-nuget@main
+        with:
+          build-run-id: ${{ github.event.workflow_run.id && format('{0}', github.event.workflow_run.id) || inputs.build-run-id }}
+          build-attempt: ${{ needs.promote.outputs.attempt }}
+          build-sha: ${{ needs.promote.outputs.sha }}
+          tag: ${{ needs.promote.outputs.tag }}
+          dotnet-version: '10.0.x'
+          nuget-user: ${{ vars.NUGET_USER }}
+          prerelease: ${{ inputs.prerelease || false }}
