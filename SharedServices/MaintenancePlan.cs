@@ -25,7 +25,7 @@ namespace Leosac.SharedServices
         const int LATEST_VERSION = 4;
         const string BASE_URL = "https://leosac.com/";
 
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod()?.DeclaringType);
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(typeof(MaintenancePlan));
 
         private static readonly object _objlock = new();
         private static MaintenancePlan? _singleton;
@@ -360,10 +360,8 @@ namespace Leosac.SharedServices
 
             if (!string.IsNullOrEmpty(uuid))
             {
-#pragma warning disable SYSLIB0041 // Type or member is obsolete
-                var deriv = new Rfc2898DeriveBytes(uuid, Encoding.UTF8.GetBytes("Security Freedom"));
-#pragma warning restore SYSLIB0041 // Type or member is obsolete
-                return deriv.GetBytes(16);
+                // Preserve the legacy parameters so existing maintenance codes remain valid.
+                return Rfc2898DeriveBytes.Pbkdf2(uuid, Encoding.UTF8.GetBytes("Security Freedom"), 1000, HashAlgorithmName.SHA1, 16);
             }
 
             return null;

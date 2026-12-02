@@ -9,7 +9,7 @@ namespace Leosac.SharedServices
 {
     public abstract class PermanentConfig<T> : ObservableObject where T : PermanentConfig<T>, new()
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod()?.DeclaringType);
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(typeof(PermanentConfig<T>));
         static readonly JsonSerializer _serializer;
 
         static PermanentConfig()

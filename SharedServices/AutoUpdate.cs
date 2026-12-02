@@ -6,7 +6,7 @@ namespace Leosac.SharedServices
 {
     public class AutoUpdate : ObservableObject
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod()?.DeclaringType);
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(typeof(AutoUpdate));
         private readonly HttpClient _httpClient;
 
         public AutoUpdate() : this(new HttpClient())

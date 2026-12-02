@@ -31,11 +31,11 @@ public class MaintenancePlanTests
     }
 
     [TestMethod]
-    [DataRow(1)]
-    [DataRow(2)]
-    [DataRow(3)]
-    [DataRow(4)]
-    public void ComputeCodeAndParseCode_RoundTripSupportedVersions(int version)
+    [DataRow(1, "145778E173DDF90CD02B71CD678DBBB3D0203BD6FF53071F13E5CB1C325BB7C5")]
+    [DataRow(2, "145778E173DDF90CD02B71CD678DBBB3D0203BD6FF53071F13E5CB1C325BB7C5")]
+    [DataRow(3, "145778E173DDF90CD02B71CD678DBBB34C96678B11F633C7B1B57157DDAD5F2B")]
+    [DataRow(4, "145778E173DDF90CD02B71CD678DBBB3F6F274BB7262DE28B9447B16651C1576")]
+    public void ComputeCodeAndParseCode_RoundTripSupportedVersions(int version, string legacyCode)
     {
         const string licenseKey = "PROD-123";
         var expiration = new DateTime(2035, 6, 7);
@@ -50,10 +50,10 @@ public class MaintenancePlanTests
         var code = source.ComputeCode(version, DeviceUuid);
         var parsed = new MaintenancePlan { Version = version, LicenseKey = licenseKey };
 
-        Assert.IsNotNull(code);
-        Assert.IsTrue(parsed.ParseCode(DeviceUuid, code));
+        Assert.AreEqual(legacyCode, code);
+        Assert.IsTrue(parsed.ParseCode(DeviceUuid, legacyCode));
         Assert.AreEqual(expiration, parsed.ExpirationDate);
-        Assert.AreEqual(code, parsed.Code);
+        Assert.AreEqual(legacyCode, parsed.Code);
         Assert.AreEqual(version >= 3 ? 8 : null, parsed.Limit);
         Assert.AreEqual(version >= 4 ? 3 : null, parsed.Credits);
     }

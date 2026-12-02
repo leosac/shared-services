@@ -1,6 +1,9 @@
 name: Promote release
 
 on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
   workflow_dispatch:
     inputs:
       build-run-id:
@@ -23,13 +26,20 @@ permissions:
 
 jobs:
   promote:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     uses: leosac/github-actions/.github/workflows/promote-nuget.yml@main
     with:
-      build-run-id: ${{ inputs.build-run-id }}
-      tag: ${{ inputs.tag }}
-      prerelease: ${{ inputs.prerelease }}
+      build-run-id: ${{ github.event.workflow_run.id && format('{0}', github.event.workflow_run.id) || inputs.build-run-id }}
+      tag: ${{ inputs.tag || '' }}
+      prerelease: ${{ inputs.prerelease || false }}
       solution: SharedServices.sln
       runner: windows-latest
-      dotnet-version: '10.0.x'
+      dotnet-version: |
+        8.0.x
+        10.0.x
       environment: publish
       nuget-user: ${{ vars.NUGET_USER }}
