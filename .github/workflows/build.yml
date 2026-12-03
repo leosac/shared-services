@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    uses: leosac/github-actions/.github/workflows/dotnet-library.yml@main
+    uses: leosac/github-actions/.github/workflows/dotnet.yml@main
     with:
       runner: windows-latest
       dotnet-version: |

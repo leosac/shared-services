@@ -31,18 +31,16 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
-    uses: leosac/github-actions/.github/workflows/promote-nuget.yml@main
+    uses: leosac/github-actions/.github/workflows/promote-release.yml@main
     with:
       build-run-id: ${{ github.event.workflow_run.id && format('{0}', github.event.workflow_run.id) || inputs.build-run-id }}
       tag: ${{ inputs.tag || '' }}
-      prerelease: ${{ inputs.prerelease || false }}
       solution: SharedServices.sln
-      runner: windows-latest
       dotnet-version: |
         8.0.x
         10.0.x
       environment: publish
-      nuget-user: ${{ vars.NUGET_USER }}
+      sign: false
       prepare-only: true
 
   publish:
@@ -50,7 +48,7 @@ jobs:
     if: needs.promote.result == 'success' && needs.promote.outputs.tag != ''
     runs-on: ubuntu-latest
     concurrency:
-      group: promote-nuget-tag-${{ github.repository }}-${{ needs.promote.outputs.tag }}
+      group: promote-release-tag-${{ github.repository }}-${{ needs.promote.outputs.tag }}
       cancel-in-progress: false
     environment: publish
     permissions:
@@ -58,8 +56,8 @@ jobs:
       actions: read
       id-token: write
     steps:
-      - name: Publish verified NuGet release
-        uses: leosac/github-actions/actions/publish-nuget@main
+      - name: Publish verified release
+        uses: leosac/github-actions/actions/publish-release@main
         with:
           build-run-id: ${{ github.event.workflow_run.id && format('{0}', github.event.workflow_run.id) || inputs.build-run-id }}
           build-attempt: ${{ needs.promote.outputs.attempt }}
