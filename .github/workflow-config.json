@@ -1,0 +1,5 @@
+{
+  "solution": "SharedServices.sln",
+  "dotnetVersion": "10.0.x",
+  "packagePath": "SharedServices/bin/Release/*.nupkg"
+}
